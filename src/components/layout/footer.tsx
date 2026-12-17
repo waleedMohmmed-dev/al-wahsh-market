@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
 import { BUSINESS_INFO } from "@/data/business";
-import { CATEGORIES } from "@/data/categories";
 import { generateDirectWhatsAppUrl } from "@/lib/whatsapp";
 
 export function Footer() {
@@ -12,7 +11,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t border-brand-border bg-white">
       <PageContainer className="py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="relative size-12 overflow-hidden rounded-xl border border-brand-border">
@@ -62,14 +61,6 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/categories"
-                  className="text-brand-text-secondary transition-colors hover:text-brand-orange"
-                >
-                  الأقسام
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/offers"
                   className="text-brand-text-secondary transition-colors hover:text-brand-orange"
                 >
@@ -92,24 +83,6 @@ export function Footer() {
                   تواصل معنا
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-base font-bold text-brand-purple">
-              الأقسام
-            </h3>
-            <ul className="grid grid-cols-2 gap-2 text-sm">
-              {CATEGORIES.slice(0, 8).map((category) => (
-                <li key={category.id}>
-                  <Link
-                    href={`/categories/${category.id}`}
-                    className="text-brand-text-secondary transition-colors hover:text-brand-orange"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              ))}
             </ul>
           </div>
 

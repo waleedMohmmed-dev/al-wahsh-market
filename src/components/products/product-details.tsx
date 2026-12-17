@@ -42,17 +42,6 @@ export function ProductDetails({ product, category }: ProductDetailsProps) {
         <Link href="/products" className="hover:text-brand-purple">
           جميع المنتجات
         </Link>
-        {category ? (
-          <>
-            <ChevronLeft className="size-4" aria-hidden="true" />
-            <Link
-              href={`/categories/${category.id}`}
-              className="hover:text-brand-purple"
-            >
-              {category.name}
-            </Link>
-          </>
-        ) : null}
         <ChevronLeft className="size-4" aria-hidden="true" />
         <span className="font-semibold text-brand-text">{product.name}</span>
       </nav>
@@ -77,9 +66,7 @@ export function ProductDetails({ product, category }: ProductDetailsProps) {
         <div className="flex flex-col justify-center space-y-5 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-2">
             {category ? (
-              <Link href={`/categories/${category.id}`}>
-                <Badge variant="soft-purple">{category.name}</Badge>
-              </Link>
+              <Badge variant="soft-purple">{category.name}</Badge>
             ) : null}
             {product.isAvailable ? (
               <Badge variant="success" className="gap-1">

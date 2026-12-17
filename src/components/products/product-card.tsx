@@ -8,7 +8,6 @@ import { QuantitySelector } from "@/components/cart/quantity-selector";
 import { ProductBadge } from "@/components/products/product-badge";
 import { ProductPrice } from "@/components/products/product-price";
 import { Button } from "@/components/ui/button";
-import { getCategoryById } from "@/data/categories";
 import { useCart } from "@/hooks/use-cart";
 import type { Product } from "@/types/product";
 
@@ -20,7 +19,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem, getItemQuantity, increaseQuantity, decreaseQuantity, removeItem } =
     useCart();
   const quantityInCart = getItemQuantity(product.id);
-  const category = getCategoryById(product.categoryId);
 
   const handleAddToCart = () => {
     addItem(product, 1);
@@ -55,15 +53,6 @@ export function ProductCard({ product }: ProductCardProps) {
       </Link>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        {category ? (
-          <Link
-            href={`/categories/${category.id}`}
-            className="mb-1 text-xs font-medium text-brand-text-secondary transition-colors hover:text-brand-purple"
-          >
-            {category.name}
-          </Link>
-        ) : null}
-
         <Link href={`/products/${product.id}`} className="mb-2 block">
           <h3 className="line-clamp-2 min-h-[2.75rem] text-sm font-bold leading-snug text-brand-text transition-colors group-hover:text-brand-purple sm:text-base">
             {product.name}

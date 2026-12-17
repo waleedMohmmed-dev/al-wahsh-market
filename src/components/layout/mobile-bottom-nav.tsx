@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  LayoutGrid,
   MessageCircle,
   ShoppingBag,
   ShoppingCart,
@@ -16,7 +15,6 @@ import { cn } from "@/lib/utils";
 const MOBILE_NAV_ITEMS = [
   { href: "/", label: "الرئيسية", icon: Home },
   { href: "/products", label: "المنتجات", icon: ShoppingBag },
-  { href: "/categories", label: "الأقسام", icon: LayoutGrid },
   { href: "/offers", label: "العروض", icon: Tag },
   { href: "/cart", label: "السلة", icon: ShoppingCart, showCartBadge: true },
   { href: "/contact", label: "تواصل", icon: MessageCircle },
@@ -31,7 +29,7 @@ export function MobileBottomNav() {
       aria-label="شريط التنقل السريع للجوال"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(37,33,44,0.08)] backdrop-blur-md md:hidden"
     >
-      <div className="grid grid-cols-6 items-center">
+      <div className="grid grid-cols-5 items-center">
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive =
