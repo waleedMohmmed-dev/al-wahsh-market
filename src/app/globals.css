@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-orange: #F58213;
+  --color-brand-orange-hover: #DE720B;
+  --color-brand-purple: #40118F;
+  --color-brand-purple-soft: #F3EEF9;
+  --color-brand-orange-soft: #FFF4E8;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-bg: #FAFAFA;
+  --color-brand-muted-bg: #F3F3F5;
+  --color-brand-text: #25212C;
+  --color-brand-text-secondary: #77717E;
+  --color-brand-border: #EAE7EF;
+
+  --font-sans: var(--font-tajawal), "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #FAFAFA;
+  --foreground: #25212C;
+  --card: #FFFFFF;
+  --card-foreground: #25212C;
+  --popover: #FFFFFF;
+  --popover-foreground: #25212C;
+  --primary: #F58213;
+  --primary-foreground: #FFFFFF;
+  --secondary: #40118F;
+  --secondary-foreground: #FFFFFF;
+  --muted: #F3F3F5;
+  --muted-foreground: #77717E;
+  --accent: #F3EEF9;
+  --accent-foreground: #40118F;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #EAE7EF;
+  --input: #EAE7EF;
+  --ring: #40118F;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

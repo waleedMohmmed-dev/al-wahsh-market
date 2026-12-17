@@ -1,0 +1,119 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, MessageCircle, ShoppingCart, X } from "lucide-react";
+import { NAV_LINKS } from "@/components/layout/desktop-navigation";
+import { Button } from "@/components/ui/button";
+import { BUSINESS_INFO } from "@/data/business";
+import { generateDirectWhatsAppUrl } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
+
+export function MobileNavigation() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  return (
+    <div className="lg:hidden">
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        onClick={() => setOpen(true)}
+        aria-label="فتح القائمة"
+        aria-expanded={open}
+      >
+        <Menu className="size-5 text-brand-purple" aria-hidden="true" />
+      </Button>
+
+      {open ? (
+        <div
+          className="fixed inset-0 z-50 flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="قائمة التنقل"
+        >
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            onClick={() => setOpen(false)}
+          />
+
+          <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-white p-5 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <p className="text-lg font-extrabold text-brand-purple">
+                  {BUSINESS_INFO.brandArabic}
+                </p>
+                <p className="text-xs text-brand-text-secondary">
+                  {BUSINESS_INFO.sloganShort}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setOpen(false)}
+                aria-label="إغلاق القائمة"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </Button>
+            </div>
+
+            <nav className="flex flex-1 flex-col gap-1.5" aria-label="قائمة الجوال">
+              {NAV_LINKS.map((link) => {
+                const isActive =
+                  link.href === "/"
+                    ? pathname === "/"
+                    : pathname === link.href ||
+                      pathname.startsWith(`${link.href}/`);
+
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition-colors",
+                      isActive
+                        ? "bg-brand-purple-soft text-brand-purple"
+                        : "text-brand-text hover:bg-brand-muted-bg"
+                    )}
+                  >
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/cart"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex items-center gap-2 rounded-xl border border-brand-border px-4 py-3 text-base font-semibold text-brand-text hover:bg-brand-muted-bg"
+              >
+                <ShoppingCart
+                  className="size-5 text-brand-orange"
+                  aria-hidden="true"
+                />
+                <span>سلة التسوق</span>
+              </Link>
+            </nav>
+
+            <div className="mt-auto border-t border-brand-border pt-4">
+              <a
+                href={generateDirectWhatsAppUrl(
+                  `مرحباً ${BUSINESS_INFO.brandArabic}، أرغب في الاستفسار.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95"
+              >
+                <MessageCircle className="size-5" aria-hidden="true" />
+                <span>تواصل عبر واتساب</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
