@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { QuantitySelector } from "@/components/cart/quantity-selector";
 import { ProductBadge } from "@/components/products/product-badge";
@@ -112,26 +112,40 @@ export function ProductDetails({ product, category }: ProductDetailsProps) {
             {product.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 border-t border-brand-border pt-5">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-brand-text">الكمية:</span>
-              <QuantitySelector
-                quantity={quantity}
-                onIncrease={() => setQuantity((q) => Math.min(99, q + 1))}
-                onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
-              />
+          <div className="space-y-3 border-t border-brand-border pt-5">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-brand-text">الكمية:</span>
+                <QuantitySelector
+                  quantity={quantity}
+                  onIncrease={() => setQuantity((q) => Math.min(99, q + 1))}
+                  onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                />
+              </div>
+
+              <Button
+                type="button"
+                size="lg"
+                disabled={!product.isAvailable}
+                onClick={handleAdd}
+                className="flex-1 gap-2 sm:flex-none sm:min-w-52"
+              >
+                <ShoppingCart className="size-5" aria-hidden="true" />
+                <span>أضف إلى السلة</span>
+              </Button>
             </div>
 
-            <Button
-              type="button"
-              size="lg"
-              disabled={!product.isAvailable}
-              onClick={handleAdd}
-              className="flex-1 gap-2 sm:flex-none sm:min-w-52"
-            >
-              <ShoppingCart className="size-5" aria-hidden="true" />
-              <span>أضف إلى السلة</span>
-            </Button>
+            <Link href="/cart" className="block sm:inline-block">
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                className="w-full gap-2 sm:min-w-52"
+              >
+                <span>إتمام الطلب</span>
+                <ArrowLeft className="size-4" aria-hidden="true" />
+              </Button>
+            </Link>
           </div>
 
           {inCartQuantity > 0 ? (
