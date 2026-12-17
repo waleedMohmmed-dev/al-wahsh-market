@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { X } from "lucide-react";
 import { ProductGrid } from "@/components/products/product-grid";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SearchBar } from "@/components/shared/search-bar";
@@ -20,13 +20,6 @@ interface ProductsCatalogProps {
   hideCategoryFilter?: boolean;
 }
 
-const SORT_OPTIONS: { value: ProductSortOption; label: string }[] = [
-  { value: "most-popular", label: "الأكثر طلباً" },
-  { value: "newest", label: "الأحدث" },
-  { value: "price-asc", label: "السعر من الأقل للأعلى" },
-  { value: "price-desc", label: "السعر من الأعلى للأقل" },
-];
-
 export function ProductsCatalog({
   products,
   categories,
@@ -37,7 +30,6 @@ export function ProductsCatalog({
 }: ProductsCatalogProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategoryId);
-  const [sortBy, setSortBy] = useState<ProductSortOption>(initialSort);
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -69,27 +61,25 @@ export function ProductsCatalog({
       return true;
     });
 
-    return sortProducts(filtered, sortBy);
+    return sortProducts(filtered, initialSort);
   }, [
     products,
     hideCategoryFilter,
     selectedCategory,
     query,
     categoryMap,
-    sortBy,
+    initialSort,
   ]);
 
   const hasActiveFilters =
     query.trim().length > 0 ||
-    (!hideCategoryFilter && selectedCategory !== "all") ||
-    sortBy !== "most-popular";
+    (!hideCategoryFilter && selectedCategory !== "all");
 
   const handleClearFilters = () => {
     setQuery("");
     if (!hideCategoryFilter) {
       setSelectedCategory("all");
     }
-    setSortBy("most-popular");
   };
 
   return (
@@ -100,33 +90,8 @@ export function ProductsCatalog({
             <SearchBar value={query} onChange={setQuery} />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal
-                className="size-4 text-brand-purple"
-                aria-hidden="true"
-              />
-              <label
-                htmlFor="sort-select"
-                className="text-sm font-semibold text-brand-text"
-              >
-                ترتيب حسب:
-              </label>
-              <select
-                id="sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
-                className="h-10 rounded-xl border border-brand-border bg-white px-3 text-sm font-medium text-brand-text focus:border-brand-purple focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {hasActiveFilters ? (
+          {hasActiveFilters ? (
+            <div className="flex items-center">
               <Button
                 type="button"
                 variant="ghost"
@@ -137,8 +102,8 @@ export function ProductsCatalog({
                 <X className="size-4" aria-hidden="true" />
                 <span>مسح الفلاتر</span>
               </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         {!hideCategoryFilter ? (
