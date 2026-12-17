@@ -61,14 +61,6 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/offers"
-                  className="text-brand-text-secondary transition-colors hover:text-brand-orange"
-                >
-                  العروض
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/cart"
                   className="text-brand-text-secondary transition-colors hover:text-brand-orange"
                 >

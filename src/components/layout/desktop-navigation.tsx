@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 export const NAV_LINKS = [
   { href: "/", label: "الرئيسية" },
   { href: "/products", label: "جميع المنتجات" },
-  { href: "/offers", label: "العروض" },
   { href: "/contact", label: "تواصل معنا" },
 ] as const;
 
