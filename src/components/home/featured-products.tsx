@@ -1,10 +1,10 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductGrid } from "@/components/products/product-grid";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { getCatalogProducts } from "@/lib/catalog";
+import { getCatalogFeaturedProducts } from "@/lib/catalog";
 
 export async function FeaturedProducts() {
-  const products = (await getCatalogProducts()).slice(0, 8);
+  const products = await getCatalogFeaturedProducts();
 
   return (
     <section className="bg-white py-10 sm:py-14">

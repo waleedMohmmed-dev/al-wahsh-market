@@ -41,7 +41,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     params.sort as ProductSortOption
   )
     ? (params.sort as ProductSortOption)
-    : "most-popular";
+    : "newest";
 
   return (
     <PageContainer className="py-8 sm:py-12">
