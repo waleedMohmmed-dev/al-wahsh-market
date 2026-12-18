@@ -32,7 +32,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
   const [
     { data: productsData, error: productsError },
     { data: categoriesData },
-    { data: offersData },
+    { data: offersData, error: offersError },
   ] = await Promise.all([
     supabase
       .from("products")
@@ -49,6 +49,9 @@ export async function getCatalogProducts(): Promise<Product[]> {
 
   if (productsError) {
     throw productsError;
+  }
+  if (offersError) {
+    throw offersError;
   }
   if (!productsData) {
     throw new Error("Unable to load products from the database.");

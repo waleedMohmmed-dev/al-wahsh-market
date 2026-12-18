@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertCircle,
-  CheckCircle2,
   Package,
   PackageX,
   Sparkles,
+  Tag,
   TrendingUp,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { getCatalogProducts } from "@/lib/catalog";
 import { requireAdminUser } from "@/lib/supabase/admin-auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,17 +23,11 @@ export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
   const [
-    totalProductsRes,
-    activeProductsRes,
     unavailableProductsRes,
     featuredProductsRes,
     bestSellerProductsRes,
+    discountedProductsRes,
   ] = await Promise.all([
-    supabase.from("products").select("id", { count: "exact", head: true }),
-    supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("is_active", true),
     supabase
       .from("products")
       .select("id", { count: "exact", head: true })
@@ -45,30 +40,25 @@ export default async function AdminDashboardPage() {
       .from("products")
       .select("id", { count: "exact", head: true })
       .eq("is_best_seller", true),
+    getCatalogProducts()
+      .then((products) => ({
+        count: products.filter(
+          (product) =>
+            product.oldPrice !== undefined && product.oldPrice > product.price
+        ).length,
+        error: null,
+      }))
+      .catch((error: unknown) => ({ count: null, error })),
   ]);
 
-  const hasError =
-    totalProductsRes.error ||
-    activeProductsRes.error ||
+  const hasError = Boolean(
     unavailableProductsRes.error ||
     featuredProductsRes.error ||
-    bestSellerProductsRes.error;
+    bestSellerProductsRes.error ||
+    discountedProductsRes.error
+  );
 
   const stats = [
-    {
-      label: "إجمالي المنتجات",
-      value: totalProductsRes.count ?? 0,
-      icon: Package,
-      href: "/admin/products",
-      tone: "bg-brand-purple-soft text-brand-purple",
-    },
-    {
-      label: "المنتجات النشطة",
-      value: activeProductsRes.count ?? 0,
-      icon: CheckCircle2,
-      href: "/admin/products",
-      tone: "bg-emerald-50 text-emerald-700",
-    },
     {
       label: "المنتجات غير المتوفرة",
       value: unavailableProductsRes.count ?? 0,
@@ -89,6 +79,13 @@ export default async function AdminDashboardPage() {
       icon: TrendingUp,
       href: "/admin/products",
       tone: "bg-brand-purple-soft text-brand-purple",
+    },
+    {
+      label: "المنتجات اللي عليها خصم",
+      value: discountedProductsRes.count ?? 0,
+      icon: Tag,
+      href: "/admin/products",
+      tone: "bg-orange-50 text-orange-700",
     },
   ];
 
