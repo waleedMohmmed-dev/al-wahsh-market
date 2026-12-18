@@ -3,10 +3,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   Package,
-  PackageX,
-  Sparkles,
   Tag,
-  TrendingUp,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { getCatalogProducts } from "@/lib/catalog";
@@ -22,24 +19,8 @@ export default async function AdminDashboardPage() {
   const admin = await requireAdminUser();
   const supabase = await createClient();
 
-  const [
-    unavailableProductsRes,
-    featuredProductsRes,
-    bestSellerProductsRes,
-    discountedProductsRes,
-  ] = await Promise.all([
-    supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("is_available", false),
-    supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("is_featured", true),
-    supabase
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("is_best_seller", true),
+  const [totalProductsRes, discountedProductsRes] = await Promise.all([
+    supabase.from("products").select("id", { count: "exact", head: true }),
     getCatalogProducts()
       .then((products) => ({
         count: products.filter(
@@ -52,31 +33,14 @@ export default async function AdminDashboardPage() {
   ]);
 
   const hasError = Boolean(
-    unavailableProductsRes.error ||
-    featuredProductsRes.error ||
-    bestSellerProductsRes.error ||
-    discountedProductsRes.error
+    totalProductsRes.error || discountedProductsRes.error
   );
 
   const stats = [
     {
-      label: "المنتجات غير المتوفرة",
-      value: unavailableProductsRes.count ?? 0,
-      icon: PackageX,
-      href: "/admin/products",
-      tone: "bg-red-50 text-red-700",
-    },
-    {
-      label: "المنتجات المميزة",
-      value: featuredProductsRes.count ?? 0,
-      icon: Sparkles,
-      href: "/admin/products",
-      tone: "bg-brand-purple-soft text-brand-purple",
-    },
-    {
-      label: "الأكثر طلباً",
-      value: bestSellerProductsRes.count ?? 0,
-      icon: TrendingUp,
+      label: "جميع المنتجات",
+      value: totalProductsRes.count ?? 0,
+      icon: Package,
       href: "/admin/products",
       tone: "bg-brand-purple-soft text-brand-purple",
     },
@@ -113,7 +77,7 @@ export default async function AdminDashboardPage() {
           </div>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
