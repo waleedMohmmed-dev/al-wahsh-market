@@ -280,18 +280,6 @@ export type Database = {
         };
         Returns: Json;
       };
-      get_orders_stats: {
-        Args: Record<PropertyKey, never>;
-        Returns: {
-          cancelled_orders: number;
-          completed_orders: number;
-          confirmed_orders: number;
-          pending_orders: number;
-          processing_orders: number;
-          total_order_value: number;
-          total_orders: number;
-        }[];
-      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {

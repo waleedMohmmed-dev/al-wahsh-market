@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -89,9 +88,6 @@ export async function createOrderAction(
       total: number;
       items: CreatedOrderItemSummary[];
     };
-
-    revalidatePath("/admin");
-    revalidatePath("/admin/orders");
 
     return {
       success: true,

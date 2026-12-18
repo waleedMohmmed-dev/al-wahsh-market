@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ClipboardList,
-  FolderTree,
-  LayoutDashboard,
-  Package,
-  ShieldCheck,
-  Store,
-  Tag,
-} from "lucide-react";
+import { LayoutDashboard, Package, ShieldCheck, Store } from "lucide-react";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
 import { PageContainer } from "@/components/layout/page-container";
 import { Badge } from "@/components/ui/badge";
@@ -24,9 +16,6 @@ interface AdminShellProps {
 const ADMIN_NAV_LINKS = [
   { href: "/admin", label: "لوحة التحكم", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "المنتجات", icon: Package },
-  { href: "/admin/categories", label: "الأقسام", icon: FolderTree },
-  { href: "/admin/offers", label: "العروض", icon: Tag },
-  { href: "/admin/orders", label: "الطلبات", icon: ClipboardList },
 ] as const;
 
 export function AdminShell({ adminEmail, children }: AdminShellProps) {

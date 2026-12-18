@@ -37,8 +37,6 @@ export function ProductsManager({
 }: ProductsManagerProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -59,14 +57,6 @@ export function ProductsManager({
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
-      if (categoryFilter !== "all" && p.category_id !== categoryFilter) {
-        return false;
-      }
-      if (statusFilter === "active" && !p.is_active) return false;
-      if (statusFilter === "inactive" && p.is_active) return false;
-      if (statusFilter === "available" && !p.is_available) return false;
-      if (statusFilter === "unavailable" && p.is_available) return false;
-
       if (q.length > 0) {
         return (
           p.name.toLowerCase().includes(q) || p.slug.toLowerCase().includes(q)
@@ -74,7 +64,7 @@ export function ProductsManager({
       }
       return true;
     });
-  }, [products, query, categoryFilter, statusFilter]);
+  }, [products, query]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -129,54 +119,15 @@ export function ProductsManager({
       </div>
 
       <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-xs">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <SearchBar
-              value={query}
-              onChange={(val) => {
-                setQuery(val);
-                setPage(1);
-              }}
-              placeholder="ابحث باسم المنتج أو المعرف..."
-            />
-          </div>
-
-          <div className="md:col-span-4">
-            <select
-              aria-label="تصفية حسب القسم"
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 w-full rounded-xl border border-brand-border bg-white px-3 text-sm font-medium text-brand-text focus:border-brand-purple focus:outline-none"
-            >
-              <option value="all">كل الأقسام</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-3">
-            <select
-              aria-label="تصفية حسب الحالة"
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-11 w-full rounded-xl border border-brand-border bg-white px-3 text-sm font-medium text-brand-text focus:border-brand-purple focus:outline-none"
-            >
-              <option value="all">كل الحالات</option>
-              <option value="active">نشط</option>
-              <option value="inactive">غير نشط</option>
-              <option value="available">متوفر</option>
-              <option value="unavailable">غير متوفر</option>
-            </select>
-          </div>
+        <div className="max-w-md">
+          <SearchBar
+            value={query}
+            onChange={(val) => {
+              setQuery(val);
+              setPage(1);
+            }}
+            placeholder="ابحث باسم المنتج أو المعرف..."
+          />
         </div>
       </div>
 
@@ -184,7 +135,7 @@ export function ProductsManager({
         <EmptyState
           icon={Package}
           title="لا توجد منتجات مطابقة"
-          description="أضف منتجاً جديداً أو قم بتغيير معايير البحث والتصفية."
+          description="جرّب كلمة بحث أخرى أو أضف منتجاً جديداً."
           actionLabel="إضافة منتج جديد"
           onAction={handleOpenCreate}
         />

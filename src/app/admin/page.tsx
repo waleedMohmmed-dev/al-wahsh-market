@@ -3,12 +3,9 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
-  ClipboardList,
-  FolderTree,
   Package,
   PackageX,
   Sparkles,
-  Tag,
   TrendingUp,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -23,7 +20,6 @@ export const metadata: Metadata = {
 export default async function AdminDashboardPage() {
   const admin = await requireAdminUser();
   const supabase = await createClient();
-  const nowIso = new Date().toISOString();
 
   const [
     totalProductsRes,
@@ -31,8 +27,6 @@ export default async function AdminDashboardPage() {
     unavailableProductsRes,
     featuredProductsRes,
     bestSellerProductsRes,
-    totalCategoriesRes,
-    activeOffersRes,
   ] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase
@@ -51,13 +45,6 @@ export default async function AdminDashboardPage() {
       .from("products")
       .select("id", { count: "exact", head: true })
       .eq("is_best_seller", true),
-    supabase.from("categories").select("id", { count: "exact", head: true }),
-    supabase
-      .from("offers")
-      .select("id", { count: "exact", head: true })
-      .eq("is_active", true)
-      .lte("starts_at", nowIso)
-      .or(`ends_at.is.null,ends_at.gt.${nowIso}`),
   ]);
 
   const hasError =
@@ -65,9 +52,7 @@ export default async function AdminDashboardPage() {
     activeProductsRes.error ||
     unavailableProductsRes.error ||
     featuredProductsRes.error ||
-    bestSellerProductsRes.error ||
-    totalCategoriesRes.error ||
-    activeOffersRes.error;
+    bestSellerProductsRes.error;
 
   const stats = [
     {
@@ -90,20 +75,6 @@ export default async function AdminDashboardPage() {
       icon: PackageX,
       href: "/admin/products",
       tone: "bg-red-50 text-red-700",
-    },
-    {
-      label: "إجمالي الأقسام",
-      value: totalCategoriesRes.count ?? 0,
-      icon: FolderTree,
-      href: "/admin/categories",
-      tone: "bg-brand-orange-soft text-brand-orange",
-    },
-    {
-      label: "العروض النشطة",
-      value: activeOffersRes.count ?? 0,
-      icon: Tag,
-      href: "/admin/offers",
-      tone: "bg-brand-orange-soft text-brand-orange",
     },
     {
       label: "المنتجات المميزة",
@@ -172,7 +143,7 @@ export default async function AdminDashboardPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Link
             href="/admin/products"
             className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs transition-colors hover:border-brand-orange"
@@ -186,54 +157,6 @@ export default async function AdminDashboardPage() {
             </h2>
             <p className="mt-1 text-sm text-brand-text-secondary">
               إضافة وتعديل وحذف المنتجات وإدارة صورها وأسعارها.
-            </p>
-          </Link>
-
-          <Link
-            href="/admin/categories"
-            className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs transition-colors hover:border-brand-orange"
-          >
-            <FolderTree
-              className="mb-3 size-6 text-brand-purple"
-              aria-hidden="true"
-            />
-            <h2 className="text-lg font-bold text-brand-purple">
-              إدارة الأقسام
-            </h2>
-            <p className="mt-1 text-sm text-brand-text-secondary">
-              تنظيم أقسام المتجر وترتيب ظهورها وصورها.
-            </p>
-          </Link>
-
-          <Link
-            href="/admin/offers"
-            className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs transition-colors hover:border-brand-orange"
-          >
-            <Tag
-              className="mb-3 size-6 text-brand-orange"
-              aria-hidden="true"
-            />
-            <h2 className="text-lg font-bold text-brand-purple">
-              إدارة العروض
-            </h2>
-            <p className="mt-1 text-sm text-brand-text-secondary">
-              إنشاء وتعديل وتفعيل عروض الخصم المرتبطة بالمنتجات.
-            </p>
-          </Link>
-
-          <Link
-            href="/admin/orders"
-            className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs transition-colors hover:border-brand-orange"
-          >
-            <ClipboardList
-              className="mb-3 size-6 text-brand-purple"
-              aria-hidden="true"
-            />
-            <h2 className="text-lg font-bold text-brand-purple">
-              إدارة الطلبات
-            </h2>
-            <p className="mt-1 text-sm text-brand-text-secondary">
-              متابعة طلبات العملاء وتحديث حالاتها والتواصل عبر واتساب.
             </p>
           </Link>
         </div>
