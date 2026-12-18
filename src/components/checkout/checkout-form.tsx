@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, MessageCircle, Trash2 } from "lucide-react";
+import { CheckCircle2, Loader2, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createOrderAction } from "@/app/checkout/actions";
 import { Button } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/icons/social-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -193,7 +194,7 @@ export function CheckoutForm() {
             </>
           ) : (
             <>
-              <MessageCircle className="size-5" aria-hidden="true" />
+              <WhatsAppIcon className="size-5" />
               <span>تأكيد الطلب وإرساله عبر واتساب</span>
             </>
           )}
@@ -212,7 +213,7 @@ export function CheckoutForm() {
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 text-xs font-bold text-white hover:opacity-95"
               >
-                <MessageCircle className="size-4" aria-hidden="true" />
+                <WhatsAppIcon className="size-4" />
                 <span>فتح واتساب مرة أخرى</span>
               </a>
               <Button

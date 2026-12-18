@@ -10,7 +10,6 @@ import {
   ClipboardList,
   Eye,
   Loader2,
-  MessageCircle,
   PackageCheck,
   RefreshCw,
   Wallet,
@@ -25,6 +24,7 @@ import {
 } from "@/app/admin/orders/actions";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SearchBar } from "@/components/shared/search-bar";
+import { WhatsAppIcon } from "@/components/icons/social-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -506,10 +506,7 @@ export function OrdersManager({
                             aria-label={`واتساب ${order.customer_name}`}
                             className="inline-flex size-9 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#1A9E4B] transition-colors hover:bg-[#25D366]/20"
                           >
-                            <MessageCircle
-                              className="size-4"
-                              aria-hidden="true"
-                            />
+                            <WhatsAppIcon className="size-4" />
                           </a>
                         </div>
                       </td>
@@ -729,7 +726,7 @@ export function OrdersManager({
                     rel="noopener noreferrer"
                     className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-white hover:opacity-95"
                   >
-                    <MessageCircle className="size-4" aria-hidden="true" />
+                    <WhatsAppIcon className="size-4" />
                     <span>تواصل مع العميل عبر واتساب</span>
                   </a>
 

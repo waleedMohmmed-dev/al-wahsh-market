@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ExternalLink, Mail, MapPin } from "lucide-react";
+import { FacebookIcon, WhatsAppIcon } from "@/components/icons/social-icons";
 import { PageContainer } from "@/components/layout/page-container";
 import { BUSINESS_INFO } from "@/data/business";
 import { generateDirectWhatsAppUrl } from "@/lib/whatsapp";
@@ -48,7 +49,7 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-base font-extrabold text-white shadow-md transition-opacity hover:opacity-95"
             >
-              <MessageCircle className="size-5" aria-hidden="true" />
+              <WhatsAppIcon className="size-5" />
               <span>تواصل عبر واتساب</span>
             </a>
             <p className="text-center text-sm text-white/80">
@@ -75,7 +76,7 @@ export default function ContactPage() {
 
           <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs">
             <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-brand-purple-soft text-brand-purple">
-              <Phone className="size-5" aria-hidden="true" />
+              <WhatsAppIcon className="size-5" />
             </div>
             <h3 className="mb-1.5 text-base font-bold text-brand-purple">
               واتساب / الهاتف
@@ -85,8 +86,9 @@ export default function ContactPage() {
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
-              className="inline-block text-base font-bold text-brand-text hover:text-brand-orange"
+              className="inline-flex items-center gap-1.5 text-base font-bold text-brand-text hover:text-brand-orange"
             >
+              <WhatsAppIcon className="size-4 shrink-0 text-[#1A9E4B]" />
               {BUSINESS_INFO.whatsappLocal}
             </a>
           </div>
@@ -108,7 +110,7 @@ export default function ContactPage() {
 
           <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-xs">
             <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-brand-purple-soft text-brand-purple">
-              <ExternalLink className="size-5" aria-hidden="true" />
+              <FacebookIcon className="size-5 text-[#1877F2]" />
             </div>
             <h3 className="mb-1.5 text-base font-bold text-brand-purple">
               صفحة فيسبوك
@@ -119,6 +121,7 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-purple hover:text-brand-orange"
             >
+              <FacebookIcon className="size-4 text-[#1877F2]" />
               <span>زيارة صفحة {BUSINESS_INFO.brandArabic}</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>

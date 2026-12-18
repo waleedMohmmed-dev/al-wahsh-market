@@ -4,8 +4,9 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, MessageCircle, ShoppingCart, X } from "lucide-react";
+import { Menu, ShoppingCart, X } from "lucide-react";
 import { NAV_LINKS } from "@/components/layout/desktop-navigation";
+import { WhatsAppIcon } from "@/components/icons/social-icons";
 import { Button } from "@/components/ui/button";
 import { BUSINESS_INFO } from "@/data/business";
 import { generateDirectWhatsAppUrl } from "@/lib/whatsapp";
@@ -113,7 +114,7 @@ export function MobileNavigation() {
                     rel="noopener noreferrer"
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95"
                   >
-                    <MessageCircle className="size-5" aria-hidden="true" />
+                    <WhatsAppIcon className="size-5" />
                     <span>تواصل عبر واتساب</span>
                   </a>
                 </div>

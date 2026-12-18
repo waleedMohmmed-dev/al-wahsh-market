@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
+import { FacebookIcon, WhatsAppIcon } from "@/components/icons/social-icons";
 import { PageContainer } from "@/components/layout/page-container";
 import { BUSINESS_INFO } from "@/data/business";
 import { generateDirectWhatsAppUrl } from "@/lib/whatsapp";
@@ -91,9 +92,8 @@ export function Footer() {
                 <span>{BUSINESS_INFO.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone
-                  className="size-4 shrink-0 text-brand-orange"
-                  aria-hidden="true"
+                <WhatsAppIcon
+                  className="size-4 shrink-0 text-[#1A9E4B]"
                 />
                 <a
                   href={generateDirectWhatsAppUrl()}
@@ -124,7 +124,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366]/10 px-3 py-1.5 text-xs font-bold text-[#1A9E4B] transition-colors hover:bg-[#25D366]/20"
                 >
-                  <MessageCircle className="size-4" aria-hidden="true" />
+                  <WhatsAppIcon className="size-4" />
                   <span>واتساب</span>
                 </a>
                 <a
@@ -133,6 +133,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-brand-purple-soft px-3 py-1.5 text-xs font-bold text-brand-purple transition-colors hover:bg-[#E7DDF5]"
                 >
+                  <FacebookIcon className="size-4" />
                   <span>فيسبوك</span>
                 </a>
               </li>

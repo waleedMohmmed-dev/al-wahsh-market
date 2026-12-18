@@ -4,8 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Search, Shield, X } from "lucide-react";
+import { Search, Shield, X } from "lucide-react";
 import { CartIcon } from "@/components/cart/cart-icon";
+import { WhatsAppIcon } from "@/components/icons/social-icons";
 import { DesktopNavigation } from "@/components/layout/desktop-navigation";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { PageContainer } from "@/components/layout/page-container";
@@ -116,7 +117,7 @@ export function Header() {
               aria-label="طلب سريع عبر واتساب"
               className="hidden h-10 items-center gap-2 rounded-xl bg-[#25D366] px-3.5 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95 sm:inline-flex"
             >
-              <MessageCircle className="size-4" aria-hidden="true" />
+              <WhatsAppIcon className="size-4" />
               <span className="hidden xl:inline">واتساب</span>
             </a>
 
