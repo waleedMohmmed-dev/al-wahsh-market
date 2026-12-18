@@ -294,7 +294,6 @@ export function ProductsManager({
             setDialogOpen(false);
             router.refresh();
           }}
-          categories={categories}
           initialProduct={editingProduct}
         />
       ) : null}

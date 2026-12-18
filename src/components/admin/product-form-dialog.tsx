@@ -15,17 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { slugifyArabicOrEnglish } from "@/lib/storage-utils";
 import type { Tables } from "@/types/supabase";
 
 type ProductRow = Tables<"products">;
-type CategoryOption = Pick<Tables<"categories">, "id" | "name">;
 
 interface ProductFormDialogProps {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  categories: CategoryOption[];
   initialProduct?: ProductRow | null;
 }
 
@@ -33,21 +30,13 @@ export function ProductFormDialog({
   open,
   onClose,
   onSuccess,
-  categories,
   initialProduct,
 }: ProductFormDialogProps) {
   const isEditing = Boolean(initialProduct);
 
   const [name, setName] = useState(initialProduct?.name ?? "");
-  const [slug, setSlug] = useState(initialProduct?.slug ?? "");
-  const [slugEditedManually, setSlugEditedManually] = useState(
-    Boolean(initialProduct)
-  );
   const [description, setDescription] = useState(
     initialProduct?.description ?? ""
-  );
-  const [categoryId, setCategoryId] = useState(
-    initialProduct?.category_id ?? categories[0]?.id ?? ""
   );
   const [price, setPrice] = useState(
     initialProduct ? String(initialProduct.price) : ""
@@ -62,33 +51,9 @@ export function ProductFormDialog({
   const [galleryImages, setGalleryImages] = useState<string[]>(
     initialProduct?.gallery_images ?? []
   );
-  const [isAvailable, setIsAvailable] = useState(
-    initialProduct?.is_available ?? true
-  );
-  const [isActive, setIsActive] = useState(initialProduct?.is_active ?? true);
-  const [isFeatured, setIsFeatured] = useState(
-    initialProduct?.is_featured ?? false
-  );
-  const [isBestSeller, setIsBestSeller] = useState(
-    initialProduct?.is_best_seller ?? false
-  );
-  const [isOnSale, setIsOnSale] = useState(initialProduct?.is_on_sale ?? false);
-  const [popularity, setPopularity] = useState(
-    String(initialProduct?.popularity ?? 0)
-  );
-  const [displayOrder, setDisplayOrder] = useState(
-    String(initialProduct?.display_order ?? 0)
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!open) return null;
-
-  const handleNameChange = (value: string) => {
-    setName(value);
-    if (!slugEditedManually) {
-      setSlug(slugifyArabicOrEnglish(value));
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,14 +61,6 @@ export function ProductFormDialog({
 
     if (name.trim().length < 2) {
       toast.error("يرجى إدخال اسم المنتج (حرفين على الأقل)");
-      return;
-    }
-    if (slug.trim().length < 2) {
-      toast.error("يرجى إدخال المعرف (Slug) للمنتج");
-      return;
-    }
-    if (!categoryId) {
-      toast.error("يرجى اختيار القسم");
       return;
     }
     const parsedPrice = Number(price);
@@ -127,21 +84,12 @@ export function ProductFormDialog({
     try {
       const payload = {
         name: name.trim(),
-        slug: slug.trim(),
         description: description.trim(),
-        categoryId,
         price: parsedPrice,
         oldPrice: oldPrice === "" ? null : Number(oldPrice),
         unit: unit.trim(),
         imageUrl: imageUrl.trim(),
         galleryImages,
-        isAvailable,
-        isActive,
-        isFeatured,
-        isBestSeller,
-        isOnSale,
-        popularity: Number(popularity) || 0,
-        displayOrder: Number(displayOrder) || 0,
       };
 
       const result = isEditing && initialProduct
@@ -193,49 +141,15 @@ export function ProductFormDialog({
               <Input
                 id="prod-name"
                 value={name}
-                onChange={(e) => handleNameChange(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="مثال: زيت عباد الشمس ١ لتر"
-                disabled={isSubmitting}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="prod-slug">المعرف (Slug) *</Label>
-              <Input
-                id="prod-slug"
-                dir="ltr"
-                value={slug}
-                onChange={(e) => {
-                  setSlugEditedManually(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder="sunflower-oil-1l"
-                className="text-right"
                 disabled={isSubmitting}
                 required
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="prod-category">القسم *</Label>
-              <select
-                id="prod-category"
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                disabled={isSubmitting}
-                className="h-11 w-full rounded-xl border border-brand-border bg-white px-3 text-sm text-brand-text focus:border-brand-purple focus:outline-none focus:ring-2 focus:ring-brand-purple/20"
-              >
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="prod-price">السعر (جنيه) *</Label>
               <Input
@@ -264,40 +178,15 @@ export function ProductFormDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="prod-unit">العبوة / الوزن</Label>
-              <Input
-                id="prod-unit"
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="مثال: ١ كجم"
-                disabled={isSubmitting}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="prod-popularity">الشعبية</Label>
-              <Input
-                id="prod-popularity"
-                type="number"
-                min="0"
-                value={popularity}
-                onChange={(e) => setPopularity(e.target.value)}
-                disabled={isSubmitting}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="prod-order">ترتيب العرض</Label>
-              <Input
-                id="prod-order"
-                type="number"
-                value={displayOrder}
-                onChange={(e) => setDisplayOrder(e.target.value)}
-                disabled={isSubmitting}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="prod-unit">العبوة / الوزن</Label>
+            <Input
+              id="prod-unit"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+              placeholder="مثال: ١ كجم"
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="space-y-2">
@@ -325,54 +214,6 @@ export function ProductFormDialog({
             onChange={setGalleryImages}
             disabled={isSubmitting}
           />
-
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-brand-border bg-brand-bg/60 p-4 sm:grid-cols-5">
-            <label className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-              <input
-                type="checkbox"
-                checked={isAvailable}
-                onChange={(e) => setIsAvailable(e.target.checked)}
-                className="size-4 accent-brand-orange"
-              />
-              <span>متوفر</span>
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="size-4 accent-brand-orange"
-              />
-              <span>نشط</span>
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-                className="size-4 accent-brand-purple"
-              />
-              <span>مميز</span>
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-              <input
-                type="checkbox"
-                checked={isBestSeller}
-                onChange={(e) => setIsBestSeller(e.target.checked)}
-                className="size-4 accent-brand-purple"
-              />
-              <span>الأكثر طلباً</span>
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-              <input
-                type="checkbox"
-                checked={isOnSale}
-                onChange={(e) => setIsOnSale(e.target.checked)}
-                className="size-4 accent-brand-orange"
-              />
-              <span>عليه خصم</span>
-            </label>
-          </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-brand-border pt-4">
             <Button
