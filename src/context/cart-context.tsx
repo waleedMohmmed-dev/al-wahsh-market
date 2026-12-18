@@ -41,14 +41,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(CART_STORAGE_KEY);
-      setItems(deserializeCart(stored));
-    } catch {
-      setItems([]);
-    } finally {
-      setIsHydrated(true);
-    }
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const stored = window.localStorage.getItem(CART_STORAGE_KEY);
+        setItems(deserializeCart(stored));
+      } catch {
+        setItems([]);
+      } finally {
+        setIsHydrated(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

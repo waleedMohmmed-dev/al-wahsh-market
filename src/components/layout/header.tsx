@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Search, X } from "lucide-react";
+import { MessageCircle, Search, Shield, X } from "lucide-react";
 import { CartIcon } from "@/components/cart/cart-icon";
 import { DesktopNavigation } from "@/components/layout/desktop-navigation";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
@@ -45,8 +45,16 @@ export function Header() {
 
       <PageContainer>
         <div className="flex h-16 items-center justify-between gap-3 sm:h-18">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <MobileNavigation />
+            <Link
+              href="/admin/login"
+              aria-label="Admin Panel"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#F58213] px-2.5 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-brand-orange-hover sm:h-9 sm:px-3 sm:text-xs"
+            >
+              <Shield className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Admin Panel</span>
+            </Link>
             <Link
               href="/"
               className="flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple"

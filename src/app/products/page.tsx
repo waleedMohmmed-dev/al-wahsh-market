@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductsCatalog } from "@/components/products/products-catalog";
-import { getCategories } from "@/data/categories";
-import { getProducts } from "@/data/products";
+import { getCatalogCategories, getCatalogProducts } from "@/lib/catalog";
 import type { ProductSortOption } from "@/types/product";
 
 export const metadata: Metadata = {
@@ -27,8 +26,10 @@ const VALID_SORTS: ProductSortOption[] = [
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
-  const products = getProducts();
-  const categories = getCategories();
+  const [products, categories] = await Promise.all([
+    getCatalogProducts(),
+    getCatalogCategories(),
+  ]);
 
   const initialQuery = typeof params.q === "string" ? params.q : "";
   const initialCategoryId =

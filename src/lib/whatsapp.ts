@@ -9,6 +9,83 @@ export function toInternationalEgyptianNumber(localNumber: string): string {
   return `20${digits}`;
 }
 
+export interface VerifiedOrderItemForWhatsApp {
+  product_name: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+}
+
+export function buildVerifiedOrderWhatsAppMessage(params: {
+  orderNumber: string;
+  items: VerifiedOrderItemForWhatsApp[];
+  customer: CheckoutFormValues;
+  subtotal: number;
+  total: number;
+}): string {
+  const productLines = params.items.map(
+    (item) =>
+      `• ${item.product_name} × ${item.quantity} (سعر الوحدة: ${item.unit_price} جنيه — الإجمالي: ${item.line_total} جنيه)`
+  );
+
+  const lines = [
+    `مرحباً ${BUSINESS_INFO.brandArabic}،`,
+    `رقم الطلب: ${params.orderNumber}`,
+    "أرغب في تأكيد طلب المنتجات التالية:",
+    ...productLines,
+    "",
+    "بيانات العميل:",
+    `الاسم: ${params.customer.fullName.trim()}`,
+    `رقم الهاتف: ${params.customer.phone.trim()}`,
+    `العنوان: ${params.customer.address.trim()}`,
+  ];
+
+  if (params.customer.notes && params.customer.notes.trim().length > 0) {
+    lines.push(`ملاحظات إضافية: ${params.customer.notes.trim()}`);
+  }
+
+  lines.push(
+    "",
+    `المجموع الفرعي: ${params.subtotal} جنيه`,
+    `إجمالي الطلب: ${params.total} جنيه`,
+    "شكراً لكم."
+  );
+
+  return lines.join("\n");
+}
+
+export function generateVerifiedOrderWhatsAppUrl(params: {
+  orderNumber: string;
+  items: VerifiedOrderItemForWhatsApp[];
+  customer: CheckoutFormValues;
+  subtotal: number;
+  total: number;
+}): string {
+  const phone = toInternationalEgyptianNumber(BUSINESS_INFO.whatsappLocal);
+  const message = buildVerifiedOrderWhatsAppMessage(params);
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildAdminOrderWhatsAppUrl(params: {
+  customerPhone?: string;
+  customerName: string;
+  orderNumber: string;
+  statusLabel: string;
+}): string {
+  const targetPhone = toInternationalEgyptianNumber(
+    params.customerPhone || BUSINESS_INFO.whatsappLocal
+  );
+  const message = [
+    `مرحباً ${params.customerName}،`,
+    `معكم ${BUSINESS_INFO.brandArabic}.`,
+    `بخصوص طلبكم رقم: ${params.orderNumber}`,
+    `حالة الطلب الحالية: ${params.statusLabel}`,
+    "يسعدنا تواصلكم معنا لأي استفسار.",
+  ].join("\n");
+
+  return `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+}
+
 export function buildWhatsAppOrderMessage(
   items: CartItem[],
   customer: CheckoutFormValues

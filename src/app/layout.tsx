@@ -14,13 +14,23 @@ const tajawal = Tajawal({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${BUSINESS_INFO.brandArabic} — ${BUSINESS_INFO.sloganShort}`,
     template: `%s | ${BUSINESS_INFO.brandArabic}`,
   },
   description:
     "أسواق الوحش بالفيوم — كل احتياجات بيتك في مكان واحد: زيوت وسمن، سكر وأرز ومكرونة، ألبان وجبن، مشروبات، منظفات ومعلبات. اطلب نجيلك لحد باب البيت.",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: "/images/logo.jpg",
     apple: "/images/logo.jpg",

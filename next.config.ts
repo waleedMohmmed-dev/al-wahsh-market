@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.openfoodfacts.org",
       },
+      {
+        protocol: "https",
+        hostname: "bijkwxcayhlhufgrcrjv.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
 };

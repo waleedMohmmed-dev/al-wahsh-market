@@ -9,6 +9,7 @@ interface SearchBarProps {
   onChange: (value: string) => void;
   onSubmit?: () => void;
   placeholder?: string;
+  ariaLabel?: string;
   className?: string;
   autoFocus?: boolean;
 }
@@ -18,6 +19,7 @@ export function SearchBar({
   onChange,
   onSubmit,
   placeholder = "ابحث عن منتج... (مثال: زيت، سكر، أرز)",
+  ariaLabel,
   className,
   autoFocus = false,
 }: SearchBarProps) {
@@ -42,7 +44,7 @@ export function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        aria-label="البحث عن المنتجات"
+        aria-label={ariaLabel ?? placeholder}
         className="pe-10 ps-10"
       />
       {value.trim().length > 0 ? (
