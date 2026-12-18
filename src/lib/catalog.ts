@@ -134,8 +134,17 @@ export async function getCatalogFeaturedProducts(): Promise<Product[]> {
 export async function getCatalogProductById(
   slugOrId: string
 ): Promise<Product | undefined> {
+  let normalizedSlug = slugOrId;
+  try {
+    normalizedSlug = decodeURIComponent(slugOrId);
+  } catch (error) {
+    if (!(error instanceof URIError)) {
+      throw error;
+    }
+  }
+
   const products = await getCatalogProducts();
-  return products.find((item) => item.id === slugOrId);
+  return products.find((item) => item.id === normalizedSlug);
 }
 
 export async function getCatalogRelatedProducts(
