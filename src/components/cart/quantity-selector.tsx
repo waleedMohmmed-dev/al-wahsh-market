@@ -10,6 +10,7 @@ interface QuantitySelectorProps {
   onDecrease: () => void;
   min?: number;
   max?: number;
+  disabled?: boolean;
   size?: "sm" | "default";
   className?: string;
 }
@@ -20,6 +21,7 @@ export function QuantitySelector({
   onDecrease,
   min = 1,
   max = 99,
+  disabled = false,
   size = "default",
   className,
 }: QuantitySelectorProps) {
@@ -37,7 +39,7 @@ export function QuantitySelector({
         variant="ghost"
         size={isSmall ? "icon-sm" : "icon"}
         onClick={onIncrease}
-        disabled={quantity >= max}
+        disabled={disabled || quantity >= max}
         aria-label="زيادة الكمية"
         className={cn(
           "text-brand-purple hover:bg-brand-purple-soft",
@@ -62,7 +64,7 @@ export function QuantitySelector({
         variant="ghost"
         size={isSmall ? "icon-sm" : "icon"}
         onClick={onDecrease}
-        disabled={quantity <= min}
+        disabled={disabled || quantity <= min}
         aria-label="تقليل الكمية"
         className={cn(
           "text-brand-text-secondary hover:bg-brand-muted-bg",

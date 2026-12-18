@@ -20,11 +20,24 @@ interface ProductDetailsProps {
 }
 
 export function ProductDetails({ product, category }: ProductDetailsProps) {
-  const [quantity, setQuantity] = useState(1);
-  const { addItem, getItemQuantity } = useCart();
+  const [selectedQuantity, setSelectedQuantity] = useState<number | null>(null);
+  const {
+    addItem,
+    getItemQuantity,
+    isHydrated,
+    setQuantity: setCartItemQuantity,
+  } = useCart();
   const inCartQuantity = getItemQuantity(product.id);
+  const quantity =
+    selectedQuantity ?? (inCartQuantity > 0 ? inCartQuantity : 1);
 
   const handleAdd = () => {
+    if (inCartQuantity > 0) {
+      setCartItemQuantity(product.id, quantity);
+      toast.success(`تم تحديث كمية "${product.name}" في السلة إلى ${quantity}`);
+      return;
+    }
+
     addItem(product, quantity);
     toast.success(`تمت إضافة ${quantity} × "${product.name}" إلى السلة`);
   };
@@ -105,20 +118,23 @@ export function ProductDetails({ product, category }: ProductDetailsProps) {
                 <span className="text-sm font-bold text-brand-text">الكمية:</span>
                 <QuantitySelector
                   quantity={quantity}
-                  onIncrease={() => setQuantity((q) => Math.min(99, q + 1))}
-                  onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={!isHydrated}
+                  onIncrease={() => setSelectedQuantity(Math.min(99, quantity + 1))}
+                  onDecrease={() => setSelectedQuantity(Math.max(1, quantity - 1))}
                 />
               </div>
 
               <Button
                 type="button"
                 size="lg"
-                disabled={!product.isAvailable}
+                disabled={!product.isAvailable || !isHydrated}
                 onClick={handleAdd}
                 className="flex-1 gap-2 sm:flex-none sm:min-w-52"
               >
                 <ShoppingCart className="size-5" aria-hidden="true" />
-                <span>أضف إلى السلة</span>
+                <span>
+                  {inCartQuantity > 0 ? "تحديث الكمية في السلة" : "أضف إلى السلة"}
+                </span>
               </Button>
             </div>
 
