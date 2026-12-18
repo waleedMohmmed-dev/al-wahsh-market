@@ -22,7 +22,6 @@ const productMutationSchema = z.object({
     .optional(),
   unit: z.string().trim().optional(),
   imageUrl: z.string().trim().min(1, "الصورة الرئيسية للمنتج مطلوبة"),
-  galleryImages: z.array(z.string().trim().min(1)).default([]),
 });
 
 export type ProductMutationInput = z.infer<typeof productMutationSchema>;
@@ -104,7 +103,6 @@ export async function createProductAction(
       old_price: oldPrice,
       unit: v.unit || null,
       image_url: v.imageUrl,
-      gallery_images: v.galleryImages,
       is_available: true,
       is_active: true,
       is_featured: false,
@@ -158,7 +156,7 @@ export async function updateProductAction(
 
     const { data: currentProduct, error: fetchError } = await supabase
       .from("products")
-      .select("id, slug, image_url, gallery_images")
+      .select("id, slug, image_url")
       .eq("id", productId)
       .maybeSingle();
 
@@ -175,7 +173,6 @@ export async function updateProductAction(
         old_price: oldPrice,
         unit: v.unit || null,
         image_url: v.imageUrl,
-        gallery_images: v.galleryImages,
       })
       .eq("id", productId);
 
@@ -186,11 +183,6 @@ export async function updateProductAction(
     const removedImages = new Set<string>();
     if (currentProduct.image_url !== v.imageUrl) {
       removedImages.add(currentProduct.image_url);
-    }
-    for (const oldImg of currentProduct.gallery_images ?? []) {
-      if (!v.galleryImages.includes(oldImg) && oldImg !== v.imageUrl) {
-        removedImages.add(oldImg);
-      }
     }
     for (const urlToClean of removedImages) {
       await deleteStorageImageIfUnused(urlToClean);

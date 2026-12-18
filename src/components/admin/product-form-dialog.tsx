@@ -8,7 +8,6 @@ import {
   updateProductAction,
 } from "@/app/admin/products/actions";
 import {
-  GalleryImagesUploader,
   SingleImageUploader,
 } from "@/components/admin/image-uploader";
 import { Button } from "@/components/ui/button";
@@ -48,9 +47,6 @@ export function ProductFormDialog({
   );
   const [unit, setUnit] = useState(initialProduct?.unit ?? "");
   const [imageUrl, setImageUrl] = useState(initialProduct?.image_url ?? "");
-  const [galleryImages, setGalleryImages] = useState<string[]>(
-    initialProduct?.gallery_images ?? []
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!open) return null;
@@ -89,7 +85,6 @@ export function ProductFormDialog({
         oldPrice: oldPrice === "" ? null : Number(oldPrice),
         unit: unit.trim(),
         imageUrl: imageUrl.trim(),
-        galleryImages,
       };
 
       const result = isEditing && initialProduct
@@ -206,12 +201,6 @@ export function ProductFormDialog({
             onChange={setImageUrl}
             folder="products"
             required
-            disabled={isSubmitting}
-          />
-
-          <GalleryImagesUploader
-            values={galleryImages}
-            onChange={setGalleryImages}
             disabled={isSubmitting}
           />
 
