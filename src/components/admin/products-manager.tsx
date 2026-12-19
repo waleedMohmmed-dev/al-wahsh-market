@@ -16,24 +16,30 @@ import { deleteProductAction } from "@/app/admin/products/actions";
 import { ProductFormDialog } from "@/components/admin/product-form-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SearchBar } from "@/components/shared/search-bar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import type { Tables } from "@/types/supabase";
 
-type ProductRow = Tables<"products">;
-type CategoryOption = Pick<Tables<"categories">, "id" | "name">;
+type ProductRow = Pick<
+  Tables<"products">,
+  | "id"
+  | "name"
+  | "slug"
+  | "price"
+  | "old_price"
+  | "image_url"
+  | "description"
+  | "unit"
+>;
 
 interface ProductsManagerProps {
   products: ProductRow[];
-  categories: CategoryOption[];
 }
 
 const PAGE_SIZE = 10;
 
 export function ProductsManager({
   products,
-  categories,
 }: ProductsManagerProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -45,14 +51,6 @@ export function ProductsManager({
     null
   );
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const categoryNameMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const c of categories) {
-      map.set(c.id, c.name);
-    }
-    return map;
-  }, [categories]);
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -142,14 +140,11 @@ export function ProductsManager({
       ) : (
         <div className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-right text-sm">
+            <table className="w-full min-w-[640px] text-right text-sm">
               <thead className="border-b border-brand-border bg-brand-muted-bg/60 text-xs font-bold text-brand-purple">
                 <tr>
                   <th className="px-4 py-3.5">المنتج</th>
-                  <th className="px-4 py-3.5">القسم</th>
                   <th className="px-4 py-3.5">السعر</th>
-                  <th className="px-4 py-3.5">الحالة</th>
-                  <th className="px-4 py-3.5">التصنيفات</th>
                   <th className="px-4 py-3.5">إجراءات</th>
                 </tr>
               </thead>
@@ -180,9 +175,6 @@ export function ProductsManager({
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-brand-text-secondary">
-                      {categoryNameMap.get(product.category_id) ?? "—"}
-                    </td>
                     <td className="px-4 py-3">
                       <span className="font-extrabold text-brand-orange">
                         {formatPrice(Number(product.price))}
@@ -192,35 +184,6 @@ export function ProductsManager({
                           {formatPrice(Number(product.old_price))}
                         </span>
                       ) : null}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge
-                          variant={product.is_active ? "success" : "outline"}
-                        >
-                          {product.is_active ? "نشط" : "مخفي"}
-                        </Badge>
-                        <Badge
-                          variant={
-                            product.is_available ? "soft-purple" : "outline"
-                          }
-                        >
-                          {product.is_available ? "متوفر" : "غير متوفر"}
-                        </Badge>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {product.is_featured ? (
-                          <Badge variant="soft-purple">مميز</Badge>
-                        ) : null}
-                        {product.is_best_seller ? (
-                          <Badge variant="secondary">الأكثر طلباً</Badge>
-                        ) : null}
-                        {product.is_on_sale ? (
-                          <Badge variant="default">خصم</Badge>
-                        ) : null}
-                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5">

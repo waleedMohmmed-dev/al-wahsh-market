@@ -16,7 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Tables } from "@/types/supabase";
 
-type ProductRow = Tables<"products">;
+type ProductRow = Pick<
+  Tables<"products">,
+  "id" | "name" | "description" | "price" | "old_price" | "unit" | "image_url"
+>;
 
 interface ProductFormDialogProps {
   open: boolean;

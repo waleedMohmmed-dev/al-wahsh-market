@@ -12,24 +12,15 @@ export default async function AdminProductsPage() {
   const admin = await requireAdminUser();
   const supabase = await createClient();
 
-  const [{ data: products }, { data: categories }] = await Promise.all([
-    supabase
-      .from("products")
-      .select("*")
-      .order("display_order", { ascending: true })
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("categories")
-      .select("id, name")
-      .order("display_order", { ascending: true }),
-  ]);
+  const { data: products } = await supabase
+    .from("products")
+    .select("id, name, slug, price, old_price, image_url, description, unit")
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
 
   return (
     <AdminShell adminEmail={admin.email}>
-      <ProductsManager
-        products={products ?? []}
-        categories={categories ?? []}
-      />
+      <ProductsManager products={products ?? []} />
     </AdminShell>
   );
 }
