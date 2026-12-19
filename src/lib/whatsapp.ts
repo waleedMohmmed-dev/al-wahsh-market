@@ -1,6 +1,5 @@
 import { BUSINESS_INFO } from "@/data/business";
-import { calculateCartSubtotal, calculateItemTotal } from "@/lib/cart";
-import type { CartItem, CheckoutFormValues } from "@/types/cart";
+import type { CheckoutFormValues } from "@/types/cart";
 
 export function toInternationalEgyptianNumber(localNumber: string): string {
   const digits = localNumber.replace(/\D/g, "");
@@ -9,16 +8,15 @@ export function toInternationalEgyptianNumber(localNumber: string): string {
   return `20${digits}`;
 }
 
-export interface VerifiedOrderItemForWhatsApp {
+export interface CheckoutItemForWhatsApp {
   product_name: string;
   unit_price: number;
   quantity: number;
   line_total: number;
 }
 
-export function buildVerifiedOrderWhatsAppMessage(params: {
-  orderNumber: string;
-  items: VerifiedOrderItemForWhatsApp[];
+export function buildCheckoutWhatsAppMessage(params: {
+  items: CheckoutItemForWhatsApp[];
   customer: CheckoutFormValues;
   subtotal: number;
   total: number;
@@ -30,8 +28,7 @@ export function buildVerifiedOrderWhatsAppMessage(params: {
 
   const lines = [
     `مرحباً ${BUSINESS_INFO.brandArabic}،`,
-    `رقم الطلب: ${params.orderNumber}`,
-    "أرغب في تأكيد طلب المنتجات التالية:",
+    "أرغب في طلب المنتجات التالية:",
     ...productLines,
     "",
     "بيانات العميل:",
@@ -54,81 +51,14 @@ export function buildVerifiedOrderWhatsAppMessage(params: {
   return lines.join("\n");
 }
 
-export function generateVerifiedOrderWhatsAppUrl(params: {
-  orderNumber: string;
-  items: VerifiedOrderItemForWhatsApp[];
+export function generateCheckoutWhatsAppUrl(params: {
+  items: CheckoutItemForWhatsApp[];
   customer: CheckoutFormValues;
   subtotal: number;
   total: number;
 }): string {
   const phone = toInternationalEgyptianNumber(BUSINESS_INFO.whatsappLocal);
-  const message = buildVerifiedOrderWhatsAppMessage(params);
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-}
-
-export function buildAdminOrderWhatsAppUrl(params: {
-  customerPhone?: string;
-  customerName: string;
-  orderNumber: string;
-  statusLabel: string;
-}): string {
-  const targetPhone = toInternationalEgyptianNumber(
-    params.customerPhone || BUSINESS_INFO.whatsappLocal
-  );
-  const message = [
-    `مرحباً ${params.customerName}،`,
-    `معكم ${BUSINESS_INFO.brandArabic}.`,
-    `بخصوص طلبكم رقم: ${params.orderNumber}`,
-    `حالة الطلب الحالية: ${params.statusLabel}`,
-    "يسعدنا تواصلكم معنا لأي استفسار.",
-  ].join("\n");
-
-  return `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
-}
-
-export function buildWhatsAppOrderMessage(
-  items: CartItem[],
-  customer: CheckoutFormValues
-): string {
-  const subtotal = calculateCartSubtotal(items);
-  const finalTotal = subtotal;
-
-  const productLines = items.map((item) => {
-    const lineTotal = calculateItemTotal(item);
-    return `• ${item.product.name} × ${item.quantity} (سعر الوحدة: ${item.product.price} جنيه — الإجمالي: ${lineTotal} جنيه)`;
-  });
-
-  const lines = [
-    `مرحباً ${BUSINESS_INFO.brandArabic}،`,
-    "أرغب في طلب المنتجات التالية:",
-    ...productLines,
-    "",
-    "بيانات العميل:",
-    `الاسم: ${customer.fullName.trim()}`,
-    `رقم الهاتف: ${customer.phone.trim()}`,
-    `العنوان: ${customer.address.trim()}`,
-  ];
-
-  if (customer.notes && customer.notes.trim().length > 0) {
-    lines.push(`ملاحظات إضافية: ${customer.notes.trim()}`);
-  }
-
-  lines.push(
-    "",
-    `المجموع الفرعي: ${subtotal} جنيه`,
-    `إجمالي الطلب: ${finalTotal} جنيه`,
-    "شكراً لكم."
-  );
-
-  return lines.join("\n");
-}
-
-export function generateWhatsAppOrderUrl(
-  items: CartItem[],
-  customer: CheckoutFormValues
-): string {
-  const phone = toInternationalEgyptianNumber(BUSINESS_INFO.whatsappLocal);
-  const message = buildWhatsAppOrderMessage(items, customer);
+  const message = buildCheckoutWhatsAppMessage(params);
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

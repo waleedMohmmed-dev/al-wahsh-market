@@ -10,7 +10,6 @@ export interface Product {
   isAvailable: boolean;
   isFeatured: boolean;
   isBestSeller: boolean;
-  isOnSale: boolean;
   popularity: number;
   createdAt: string;
 }

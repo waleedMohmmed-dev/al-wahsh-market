@@ -4,9 +4,36 @@ import type { Product } from "@/types/product";
 
 export const CART_STORAGE_KEY = "aswaq_elwahsh_cart_v1";
 
-interface StoredCartEntry {
+export interface StoredCartEntry {
   productId: string;
   quantity: number;
+  product?: Product;
+}
+
+function isProductSnapshot(
+  value: unknown,
+  productId: string
+): value is Product {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const product = value as Record<string, unknown>;
+  return (
+    product.id === productId &&
+    typeof product.name === "string" &&
+    typeof product.description === "string" &&
+    typeof product.price === "number" &&
+    (product.oldPrice === undefined || typeof product.oldPrice === "number") &&
+    typeof product.image === "string" &&
+    typeof product.categoryId === "string" &&
+    (product.unit === undefined || typeof product.unit === "string") &&
+    typeof product.isAvailable === "boolean" &&
+    typeof product.isFeatured === "boolean" &&
+    typeof product.isBestSeller === "boolean" &&
+    typeof product.popularity === "number" &&
+    typeof product.createdAt === "string"
+  );
 }
 
 export function sanitizeQuantity(quantity: number): number {
@@ -69,41 +96,72 @@ export function removeCartItem(
   return items.filter((item) => item.product.id !== productId);
 }
 
-export function serializeCart(items: CartItem[]): string {
+export function serializeCart(
+  items: CartItem[],
+  preservedEntries: StoredCartEntry[] = []
+): string {
   const payload: StoredCartEntry[] = items.map((item) => ({
     productId: item.product.id,
     quantity: item.quantity,
+    product: item.product,
   }));
+
+  const knownProductIds = new Set(payload.map((entry) => entry.productId));
+  for (const entry of preservedEntries) {
+    if (!knownProductIds.has(entry.productId)) {
+      payload.push(entry);
+    }
+  }
+
   return JSON.stringify(payload);
 }
 
-export function deserializeCart(raw: string | null): CartItem[] {
+export function getStoredCartEntries(raw: string | null): StoredCartEntry[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
-    const hydrated: CartItem[] = [];
-    for (const entry of parsed) {
-      if (
-        typeof entry === "object" &&
-        entry !== null &&
-        "productId" in entry &&
-        "quantity" in entry &&
-        typeof (entry as StoredCartEntry).productId === "string" &&
-        typeof (entry as StoredCartEntry).quantity === "number"
-      ) {
-        const product = getProductById((entry as StoredCartEntry).productId);
-        if (product && product.isAvailable) {
-          hydrated.push({
-            product,
-            quantity: sanitizeQuantity((entry as StoredCartEntry).quantity),
-          });
-        }
+    return parsed.flatMap((entry) => {
+      if (typeof entry !== "object" || entry === null) {
+        return [];
       }
-    }
-    return hydrated;
+
+      const candidate = entry as Record<string, unknown>;
+      if (
+        typeof candidate.productId !== "string" ||
+        typeof candidate.quantity !== "number" ||
+        !Number.isFinite(candidate.quantity)
+      ) {
+        return [];
+      }
+
+      const productId = candidate.productId;
+      const product = isProductSnapshot(candidate.product, productId)
+        ? candidate.product
+        : undefined;
+
+      return [
+        {
+          productId,
+          quantity: sanitizeQuantity(candidate.quantity),
+          ...(product ? { product } : {}),
+        },
+      ];
+    });
   } catch {
+    console.warn("Unable to parse the saved shopping cart.");
     return [];
   }
+}
+
+export function deserializeCart(raw: string | null): CartItem[] {
+  return getStoredCartEntries(raw).flatMap((entry) => {
+    const product = entry.product ?? getProductById(entry.productId);
+    if (!product || !product.isAvailable) {
+      return [];
+    }
+
+    return [{ product, quantity: entry.quantity }];
+  });
 }

@@ -1,9 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getCatalogProductsBySlugs } from "@/lib/catalog";
+import type { Product } from "@/types/product";
 
-const checkoutOrderSchema = z.object({
+const checkoutSchema = z.object({
   fullName: z
     .string()
     .trim()
@@ -30,77 +31,88 @@ const checkoutOrderSchema = z.object({
     .min(1, "سلة التسوق فارغة، أضف منتجات أولاً"),
 });
 
-export interface CreatedOrderItemSummary {
-  product_id: string;
+const cartProductSlugsSchema = z
+  .array(z.string().trim().min(1).max(120))
+  .max(99);
+
+export interface PreparedCheckoutItemSummary {
   product_name: string;
   unit_price: number;
   quantity: number;
   line_total: number;
 }
 
-export interface CreateOrderResult {
+export interface PrepareCheckoutResult {
   success: boolean;
   error?: string;
-  orderNumber?: string;
   subtotal?: number;
   deliveryFee?: number;
   total?: number;
-  items?: CreatedOrderItemSummary[];
+  items?: PreparedCheckoutItemSummary[];
 }
 
-export async function createOrderAction(
-  input: z.infer<typeof checkoutOrderSchema>
-): Promise<CreateOrderResult> {
-  try {
-    const parsed = checkoutOrderSchema.safeParse(input);
-    if (!parsed.success) {
-      return {
-        success: false,
-        error:
-          parsed.error.issues[0]?.message ?? "يرجى التحقق من بيانات الطلب.",
-      };
-    }
+export async function getCartProductsAction(slugs: string[]): Promise<Product[]> {
+  const parsed = cartProductSlugsSchema.safeParse(slugs);
+  if (!parsed.success) {
+    throw new Error("تعذر تحميل بيانات المنتجات المحفوظة في السلة.");
+  }
 
-    const v = parsed.data;
-    const supabase = await createClient();
+  return getCatalogProductsBySlugs([...new Set(parsed.data)]);
+}
 
-    const { data, error } = await supabase.rpc("create_order", {
-      p_customer_name: v.fullName,
-      p_customer_phone: v.phone,
-      p_customer_address: v.address,
-      p_customer_notes: v.notes ?? "",
-      p_items: v.items,
-    });
-
-    if (error || !data) {
-      return {
-        success: false,
-        error:
-          error?.message ||
-          "تعذر تسجيل الطلب حالياً. يرجى المحاولة مرة أخرى.",
-      };
-    }
-
-    const payload = data as unknown as {
-      order_number: string;
-      subtotal: number;
-      delivery_fee: number;
-      total: number;
-      items: CreatedOrderItemSummary[];
-    };
-
-    return {
-      success: true,
-      orderNumber: payload.order_number,
-      subtotal: Number(payload.subtotal),
-      deliveryFee: Number(payload.delivery_fee),
-      total: Number(payload.total),
-      items: payload.items,
-    };
-  } catch {
+export async function prepareCheckoutAction(
+  input: z.infer<typeof checkoutSchema>
+): Promise<PrepareCheckoutResult> {
+  const parsed = checkoutSchema.safeParse(input);
+  if (!parsed.success) {
     return {
       success: false,
-      error: "حدث خطأ غير متوقع أثناء تسجيل الطلب.",
+      error: parsed.error.issues[0]?.message ?? "يرجى التحقق من بيانات الطلب.",
     };
   }
+
+  const values = parsed.data;
+  const slugs = [...new Set(values.items.map((item) => item.slug))];
+  const products = await getCatalogProductsBySlugs(slugs);
+  const productsBySlug = new Map(
+    products.map((product) => [product.id, product])
+  );
+
+  if (productsBySlug.size !== slugs.length) {
+    return {
+      success: false,
+      error: "أحد المنتجات لم يعد متاحاً. حدّث السلة وحاول مرة أخرى.",
+    };
+  }
+
+  const preparedItems: PreparedCheckoutItemSummary[] = [];
+  let subtotal = 0;
+
+  for (const item of values.items) {
+    const product = productsBySlug.get(item.slug);
+    if (!product || !product.isAvailable) {
+      return {
+        success: false,
+        error: "أحد المنتجات لم يعد متاحاً. حدّث السلة وحاول مرة أخرى.",
+      };
+    }
+
+    const lineTotal = Number((product.price * item.quantity).toFixed(2));
+    subtotal = Number((subtotal + lineTotal).toFixed(2));
+    preparedItems.push({
+      product_name: product.name,
+      unit_price: product.price,
+      quantity: item.quantity,
+      line_total: lineTotal,
+    });
+  }
+
+  const deliveryFee = 0;
+  return {
+    success: true,
+    subtotal,
+    deliveryFee,
+    total: subtotal + deliveryFee,
+    items: preparedItems,
+  };
 }

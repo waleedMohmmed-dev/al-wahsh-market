@@ -7,9 +7,10 @@ interface ProductBadgeProps {
 }
 
 export function ProductBadge({ product }: ProductBadgeProps) {
-  const discount = product.isOnSale
-    ? calculateDiscountPercentage(product.price, product.oldPrice)
-    : null;
+  const discount =
+    product.oldPrice !== undefined && product.oldPrice > product.price
+      ? calculateDiscountPercentage(product.price, product.oldPrice)
+      : null;
 
   if (discount) {
     return <Badge variant="default">خصم {discount}٪</Badge>;

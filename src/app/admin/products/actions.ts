@@ -67,17 +67,19 @@ export async function createProductAction(
       .from("categories")
       .select("id")
       .eq("is_active", true)
-      .order("display_order", { ascending: true })
-      .limit(1)
+      .eq("slug", "misc")
       .maybeSingle();
 
     if (categoryError) {
-      return { success: false, error: "تعذر تحديد قسم افتراضي للمنتج." };
+      return {
+        success: false,
+        error: "تعذر تحديد قسم «منتجات متنوعة» للمنتج.",
+      };
     }
     if (!category) {
       return {
         success: false,
-        error: "لا يوجد قسم نشط لإضافة المنتج إليه.",
+        error: "قسم «منتجات متنوعة» غير نشط أو غير موجود.",
       };
     }
 
@@ -107,7 +109,6 @@ export async function createProductAction(
       is_active: true,
       is_featured: false,
       is_best_seller: false,
-      is_on_sale: oldPrice !== null && oldPrice > v.price,
       popularity: 0,
       display_order: 0,
     });
@@ -207,7 +208,7 @@ export async function deleteProductAction(
 
     const { data: existing, error: fetchError } = await supabase
       .from("products")
-      .select("id, slug, image_url, gallery_images")
+      .select("id, slug, image_url")
       .eq("id", productId)
       .maybeSingle();
 
@@ -228,9 +229,6 @@ export async function deleteProductAction(
     }
 
     await deleteStorageImageIfUnused(existing.image_url);
-    for (const img of existing.gallery_images ?? []) {
-      await deleteStorageImageIfUnused(img);
-    }
 
     revalidateProductPaths(existing.slug);
     return { success: true };

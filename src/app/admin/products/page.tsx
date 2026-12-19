@@ -12,7 +12,7 @@ export default async function AdminProductsPage() {
   const admin = await requireAdminUser();
   const supabase = await createClient();
 
-  const { data: products } = await supabase
+  const { data: products, error } = await supabase
     .from("products")
     .select("id, name, slug, price, old_price, image_url, description, unit")
     .order("display_order", { ascending: true })
@@ -20,7 +20,12 @@ export default async function AdminProductsPage() {
 
   return (
     <AdminShell adminEmail={admin.email}>
-      <ProductsManager products={products ?? []} />
+      <ProductsManager
+        products={products ?? []}
+        loadError={
+          error ? "تعذر تحميل قائمة المنتجات. حاول تحديث الصفحة." : undefined
+        }
+      />
     </AdminShell>
   );
 }

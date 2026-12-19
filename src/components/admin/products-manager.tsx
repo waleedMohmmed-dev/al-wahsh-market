@@ -34,13 +34,12 @@ type ProductRow = Pick<
 
 interface ProductsManagerProps {
   products: ProductRow[];
+  loadError?: string;
 }
 
 const PAGE_SIZE = 10;
 
-export function ProductsManager({
-  products,
-}: ProductsManagerProps) {
+export function ProductsManager({ products, loadError }: ProductsManagerProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -129,7 +128,14 @@ export function ProductsManager({
         </div>
       </div>
 
-      {filteredProducts.length === 0 ? (
+      {loadError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"
+        >
+          {loadError}
+        </div>
+      ) : filteredProducts.length === 0 ? (
         <EmptyState
           icon={Package}
           title="لا توجد منتجات مطابقة"

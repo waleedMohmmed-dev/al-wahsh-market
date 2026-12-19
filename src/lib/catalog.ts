@@ -1,38 +1,35 @@
-import { CATEGORIES } from "@/data/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Category } from "@/types/category";
 import type { Product } from "@/types/product";
 
 export async function getCatalogCategories(): Promise<Category[]> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("categories")
-      .select("slug, name, image_url, description")
-      .eq("is_active", true)
-      .order("display_order", { ascending: true });
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("slug, name, image_url, description")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
 
-    if (error || !data) {
-      return CATEGORIES;
-    }
-
-    return data.map((row) => ({
-      id: row.slug,
-      name: row.name,
-      image: row.image_url || "/images/logo.jpg",
-      description: row.description,
-    }));
-  } catch {
-    return CATEGORIES;
+  if (error) {
+    throw error;
   }
+  if (!data) {
+    throw new Error("Unable to load categories from the database.");
+  }
+
+  return data.map((row) => ({
+    id: row.slug,
+    name: row.name,
+    image: row.image_url || "/images/logo.jpg",
+    description: row.description,
+  }));
 }
 
 export async function getCatalogProducts(): Promise<Product[]> {
   const supabase = await createClient();
   const [
     { data: productsData, error: productsError },
-    { data: categoriesData },
-    { data: offersData, error: offersError },
+    { data: categoriesData, error: categoriesError },
   ] = await Promise.all([
     supabase
       .from("products")
@@ -41,20 +38,19 @@ export async function getCatalogProducts(): Promise<Product[]> {
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false }),
     supabase.from("categories").select("id, slug").eq("is_active", true),
-    supabase
-      .from("offers")
-      .select("product_id, discount_type, discount_value, starts_at, ends_at")
-      .eq("is_active", true),
   ]);
 
   if (productsError) {
     throw productsError;
   }
-  if (offersError) {
-    throw offersError;
+  if (categoriesError) {
+    throw categoriesError;
   }
   if (!productsData) {
     throw new Error("Unable to load products from the database.");
+  }
+  if (!categoriesData) {
+    throw new Error("Unable to load product categories from the database.");
   }
 
   const categorySlugById = new Map<string, string>();
@@ -62,54 +58,15 @@ export async function getCatalogProducts(): Promise<Product[]> {
     categorySlugById.set(cat.id, cat.slug);
   }
 
-  const nowMs = Date.now();
-  const activeOfferByProductId = new Map<
-    string,
-    { discount_type: string; discount_value: number }
-  >();
-
-  for (const offer of offersData ?? []) {
-    const startsMs = new Date(offer.starts_at).getTime();
-    const endsMs = offer.ends_at ? new Date(offer.ends_at).getTime() : null;
-    if (startsMs <= nowMs && (endsMs === null || endsMs > nowMs)) {
-      activeOfferByProductId.set(offer.product_id, {
-        discount_type: offer.discount_type,
-        discount_value: Number(offer.discount_value),
-      });
+  return productsData.flatMap((row) => {
+    const categoryId = categorySlugById.get(row.category_id);
+    if (!categoryId) {
+      return [];
     }
-  }
 
-  return productsData.map((row) => {
-    const basePrice = Number(row.price);
-    const baseOldPrice =
+    const price = Number(row.price);
+    const oldPrice =
       row.old_price !== null ? Number(row.old_price) : undefined;
-    const activeOffer = activeOfferByProductId.get(row.id);
-
-    let price = basePrice;
-    let oldPrice = baseOldPrice;
-    let isOnSale = row.is_on_sale;
-
-    if (activeOffer) {
-      const discountAmount =
-        activeOffer.discount_type === "percentage"
-          ? (basePrice * activeOffer.discount_value) / 100
-          : activeOffer.discount_value;
-      const discounted = Math.max(
-        0,
-        Number((basePrice - discountAmount).toFixed(2))
-      );
-      if (
-        discounted < basePrice &&
-        (!baseOldPrice || baseOldPrice <= basePrice)
-      ) {
-        // Preserve existing seed behavior where product.price already reflects old_price - discount_value
-        // Only adjust if product didn't already have a higher old_price
-        price = discounted;
-        oldPrice = basePrice;
-        isOnSale = true;
-      }
-    }
-
     return {
       id: row.slug,
       name: row.name,
@@ -117,16 +74,27 @@ export async function getCatalogProducts(): Promise<Product[]> {
       price,
       oldPrice,
       image: row.image_url,
-      categoryId: categorySlugById.get(row.category_id) ?? row.category_id,
+      categoryId,
       unit: row.unit ?? undefined,
       isAvailable: row.is_available,
       isFeatured: row.is_featured,
       isBestSeller: row.is_best_seller,
-      isOnSale,
       popularity: row.popularity,
       createdAt: row.created_at,
     };
   });
+}
+
+export async function getCatalogProductsBySlugs(
+  slugs: string[]
+): Promise<Product[]> {
+  if (slugs.length === 0) {
+    return [];
+  }
+
+  const requestedSlugs = new Set(slugs);
+  const products = await getCatalogProducts();
+  return products.filter((product) => requestedSlugs.has(product.id));
 }
 
 export async function getCatalogFeaturedProducts(): Promise<Product[]> {

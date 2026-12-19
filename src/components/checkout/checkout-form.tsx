@@ -6,14 +6,14 @@ import { CheckCircle2, Loader2, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { createOrderAction } from "@/app/checkout/actions";
+import { prepareCheckoutAction } from "@/app/checkout/actions";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/icons/social-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/use-cart";
-import { generateVerifiedOrderWhatsAppUrl } from "@/lib/whatsapp";
+import { generateCheckoutWhatsAppUrl } from "@/lib/whatsapp";
 import type { CheckoutFormValues } from "@/types/cart";
 
 const checkoutSchema = z.object({
@@ -38,8 +38,7 @@ const checkoutSchema = z.object({
 export function CheckoutForm() {
   const { items, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdOrder, setCreatedOrder] = useState<{
-    orderNumber: string;
+  const [preparedCheckout, setPreparedCheckout] = useState<{
     whatsappUrl: string;
   } | null>(null);
 
@@ -66,7 +65,7 @@ export function CheckoutForm() {
 
     setIsSubmitting(true);
     try {
-      const result = await createOrderAction({
+      const result = await prepareCheckoutAction({
         fullName: values.fullName,
         phone: values.phone,
         address: values.address,
@@ -79,32 +78,29 @@ export function CheckoutForm() {
 
       if (
         !result.success ||
-        !result.orderNumber ||
         !result.items ||
         result.subtotal === undefined ||
         result.total === undefined
       ) {
-        toast.error(result.error ?? "تعذر تسجيل الطلب. يرجى المحاولة مرة أخرى.");
+        toast.error(result.error ?? "تعذر تجهيز الطلب. يرجى المحاولة مرة أخرى.");
         return;
       }
 
-      const whatsappUrl = generateVerifiedOrderWhatsAppUrl({
-        orderNumber: result.orderNumber,
+      const whatsappUrl = generateCheckoutWhatsAppUrl({
         items: result.items,
         customer: values,
         subtotal: result.subtotal,
         total: result.total,
       });
 
-      setCreatedOrder({
-        orderNumber: result.orderNumber,
+      setPreparedCheckout({
         whatsappUrl,
       });
 
-      toast.success(`تم تسجيل طلبك رقم ${result.orderNumber} بنجاح`);
+      toast.success("تم تجهيز تفاصيل الطلب. أكمل الإرسال عبر واتساب.");
       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     } catch {
-      toast.error("حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.");
+      toast.error("تعذر التحقق من المنتجات الآن. يرجى المحاولة مرة أخرى.");
     } finally {
       setIsSubmitting(false);
     }
@@ -116,7 +112,7 @@ export function CheckoutForm() {
         بيانات التوصيل
       </h2>
       <p className="mb-6 text-sm text-brand-text-secondary">
-        أدخل بياناتك ليتم تسجيل طلبك وتجهيز رسالة التأكيد عبر واتساب.
+        أدخل بياناتك للتحقق من الأسعار وتجهيز رسالة الطلب عبر واتساب. لا تُحفظ بياناتك في الموقع.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -190,7 +186,7 @@ export function CheckoutForm() {
           {isSubmitting ? (
             <>
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-              <span>جاري تسجيل الطلب...</span>
+              <span>جاري مراجعة الطلب...</span>
             </>
           ) : (
             <>
@@ -200,15 +196,15 @@ export function CheckoutForm() {
           )}
         </Button>
 
-        {createdOrder ? (
+        {preparedCheckout ? (
           <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
             <div className="flex items-center gap-2 font-bold text-emerald-800">
               <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
-              <span>تم تسجيل طلبك بنجاح! رقم الطلب: {createdOrder.orderNumber}</span>
+              <span>تم تجهيز تفاصيل الطلب. أرسلها إلى المتجر عبر واتساب.</span>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href={createdOrder.whatsappUrl}
+                href={preparedCheckout.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 text-xs font-bold text-white hover:opacity-95"

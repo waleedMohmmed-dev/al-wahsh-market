@@ -4,7 +4,7 @@ import { extractStoragePathFromPublicUrl, PRODUCTS_STORAGE_BUCKET } from "@/lib/
 /**
  * Deletes an image from the `products` Supabase Storage bucket ONLY if:
  * 1. It belongs to our Supabase Storage `products` bucket.
- * 2. No other product (`image_url`, `gallery_images`) or category (`image_url`) references it.
+ * 2. No other product or category references it.
  */
 export async function deleteStorageImageIfUnused(
   imageUrl: string | null | undefined
@@ -15,31 +15,37 @@ export async function deleteStorageImageIfUnused(
   try {
     const supabase = await createClient();
 
-    const [{ count: prodMainCount }, { count: prodGalleryCount }, { count: catCount }] =
-      await Promise.all([
-        supabase
-          .from("products")
-          .select("id", { count: "exact", head: true })
-          .eq("image_url", imageUrl),
-        supabase
-          .from("products")
-          .select("id", { count: "exact", head: true })
-          .contains("gallery_images", [imageUrl]),
-        supabase
-          .from("categories")
-          .select("id", { count: "exact", head: true })
-          .eq("image_url", imageUrl),
-      ]);
+    const [productReferences, categoryReferences] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("image_url", imageUrl),
+      supabase
+        .from("categories")
+        .select("id", { count: "exact", head: true })
+        .eq("image_url", imageUrl),
+    ]);
+
+    if (productReferences.error || categoryReferences.error) {
+      console.error(
+        "Unable to verify storage image references; the image was not deleted.",
+        productReferences.error ?? categoryReferences.error
+      );
+      return;
+    }
 
     const totalRefs =
-      (prodMainCount ?? 0) + (prodGalleryCount ?? 0) + (catCount ?? 0);
+      (productReferences.count ?? 0) + (categoryReferences.count ?? 0);
 
     if (totalRefs === 0) {
-      await supabase.storage
+      const { error } = await supabase.storage
         .from(PRODUCTS_STORAGE_BUCKET)
         .remove([storagePath]);
+      if (error) {
+        console.error("Unable to remove unused storage image.", error);
+      }
     }
-  } catch {
-    // Cleanup failure should not block successful database mutations
+  } catch (error) {
+    console.error("Unable to clean up unused storage image.", error);
   }
 }

@@ -48,163 +48,18 @@ export type Database = {
         };
         Relationships: [];
       };
-      offers: {
-        Row: {
-          created_at: string;
-          description: string;
-          discount_type: string;
-          discount_value: number;
-          ends_at: string | null;
-          id: string;
-          is_active: boolean;
-          product_id: string;
-          starts_at: string;
-          title: string;
-          updated_at: string;
-        };
-        Insert: {
-          created_at?: string;
-          description?: string;
-          discount_type: string;
-          discount_value: number;
-          ends_at?: string | null;
-          id?: string;
-          is_active?: boolean;
-          product_id: string;
-          starts_at?: string;
-          title: string;
-          updated_at?: string;
-        };
-        Update: {
-          created_at?: string;
-          description?: string;
-          discount_type?: string;
-          discount_value?: number;
-          ends_at?: string | null;
-          id?: string;
-          is_active?: boolean;
-          product_id?: string;
-          starts_at?: string;
-          title?: string;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "offers_product_id_fkey";
-            columns: ["product_id"];
-            isOneToOne: false;
-            referencedRelation: "products";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      order_items: {
-        Row: {
-          created_at: string;
-          id: string;
-          line_total: number;
-          order_id: string;
-          product_id: string | null;
-          product_name: string;
-          quantity: number;
-          unit_price: number;
-        };
-        Insert: {
-          created_at?: string;
-          id?: string;
-          line_total: number;
-          order_id: string;
-          product_id?: string | null;
-          product_name: string;
-          quantity: number;
-          unit_price: number;
-        };
-        Update: {
-          created_at?: string;
-          id?: string;
-          line_total?: number;
-          order_id?: string;
-          product_id?: string | null;
-          product_name?: string;
-          quantity?: number;
-          unit_price?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "order_items_order_id_fkey";
-            columns: ["order_id"];
-            isOneToOne: false;
-            referencedRelation: "orders";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "order_items_product_id_fkey";
-            columns: ["product_id"];
-            isOneToOne: false;
-            referencedRelation: "products";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      orders: {
-        Row: {
-          created_at: string;
-          customer_address: string;
-          customer_name: string;
-          customer_notes: string | null;
-          customer_phone: string;
-          delivery_fee: number;
-          id: string;
-          order_number: string;
-          status: string;
-          subtotal: number;
-          total: number;
-          updated_at: string;
-        };
-        Insert: {
-          created_at?: string;
-          customer_address: string;
-          customer_name: string;
-          customer_notes?: string | null;
-          customer_phone: string;
-          delivery_fee?: number;
-          id?: string;
-          order_number: string;
-          status?: string;
-          subtotal: number;
-          total: number;
-          updated_at?: string;
-        };
-        Update: {
-          created_at?: string;
-          customer_address?: string;
-          customer_name?: string;
-          customer_notes?: string | null;
-          customer_phone?: string;
-          delivery_fee?: number;
-          id?: string;
-          order_number?: string;
-          status?: string;
-          subtotal?: number;
-          total?: number;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       products: {
         Row: {
           category_id: string;
           created_at: string;
           description: string;
           display_order: number;
-          gallery_images: string[];
           id: string;
           image_url: string;
           is_active: boolean;
           is_available: boolean;
           is_best_seller: boolean;
           is_featured: boolean;
-          is_on_sale: boolean;
           name: string;
           old_price: number | null;
           popularity: number;
@@ -218,14 +73,12 @@ export type Database = {
           created_at?: string;
           description?: string;
           display_order?: number;
-          gallery_images?: string[];
           id?: string;
           image_url: string;
           is_active?: boolean;
           is_available?: boolean;
           is_best_seller?: boolean;
           is_featured?: boolean;
-          is_on_sale?: boolean;
           name: string;
           old_price?: number | null;
           popularity?: number;
@@ -239,14 +92,12 @@ export type Database = {
           created_at?: string;
           description?: string;
           display_order?: number;
-          gallery_images?: string[];
           id?: string;
           image_url?: string;
           is_active?: boolean;
           is_available?: boolean;
           is_best_seller?: boolean;
           is_featured?: boolean;
-          is_on_sale?: boolean;
           name?: string;
           old_price?: number | null;
           popularity?: number;
@@ -270,16 +121,6 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      create_order: {
-        Args: {
-          p_customer_address: string;
-          p_customer_name: string;
-          p_customer_notes?: string;
-          p_customer_phone: string;
-          p_items?: Json;
-        };
-        Returns: Json;
-      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
